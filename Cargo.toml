@@ -1,0 +1,11 @@
+[package]
+name = "socket_reader"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+daemon = { git = "https://github.com/CullenSharp/coretemps_daemon.git", package="coretemps_daemon", version = "0.1.0" }
+gtk = { version = "0.11.5", package = "gtk4", features = ["v4_12"] }
+rand = "0.10.4"
+serde = "1.0.229"
+serde_json = "1.0.154"
