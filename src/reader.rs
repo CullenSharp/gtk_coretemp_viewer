@@ -6,6 +6,7 @@ use std::sync::mpsc::{Receiver, TryRecvError, Sender};
 use std::thread::{self, JoinHandle};
 use std::time::{SystemTime, SystemTimeError};
 
+// TODO: this could just be a tuple, no need for a new type
 #[derive(Debug)]
 pub struct SensorReading {
     pub ts: u128,

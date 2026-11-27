@@ -187,7 +187,7 @@ dependencies = [
 [[package]]
 name = "coretemps_daemon"
 version = "0.1.0"
-source = "git+https://github.com/CullenSharp/coretemps_daemon.git#74ac5265a1338ab65cf10aaa6dacdc21a5f2c6d1"
+source = "git+https://github.com/CullenSharp/coretemps_daemon.git#4008c9695ad5519cfe955e5656da7481fa0bac51"
 dependencies = [
  "serde",
  "serde_json",

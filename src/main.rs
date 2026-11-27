@@ -1,15 +1,11 @@
-mod reader;
 mod plot;
+mod reader;
 
-use std::cell::Cell;
-use std::rc::Rc;
-use std::sync::mpsc::channel;
 use std::time::Duration;
 
 use gtk::prelude::*;
-use gtk::{Application, ApplicationWindow, TextView, glib};
+use gtk::{Application, ApplicationWindow, glib};
 
-use reader::SensorReading;
 use plot::Plot;
 
 const APP_ID: &str = "org.cts.SocketReader";
@@ -20,23 +16,12 @@ fn main() -> glib::ExitCode {
 }
 
 fn build_ui(app: &Application) {
-    let (shutdown_tx, shutdown_rx) = channel::<()>();
-    let (data_tx, data_rx) = channel::<SensorReading>();
-    let worker = reader::start(shutdown_rx, data_tx);
-    let worker = Rc::new(Cell::new(Some(worker)));
-
     let plot = Plot::new();
     plot.set_vexpand(true);
     plot.set_hexpand(true);
 
     let plot_clone = plot.clone();
-    glib::timeout_add_local(Duration::from_millis(1000), move || {
-        // NOTE: the closure captures the weak reference
-        // drain the message queue completely
-        // while let Ok(dp) = data_rx.try_recv() {
-        //     println!("{}", dp.inner)
-        // }
-        // glib::ControlFlow::Break
+    glib::timeout_add_local(Duration::from_millis(100), move || {
         plot_clone.queue_draw();
         glib::ControlFlow::Continue
     });
@@ -51,13 +36,11 @@ fn build_ui(app: &Application) {
         .child(&plot)
         .build();
 
+    plot.power_up();
+
     // stop the worker if the window was closed
     window.connect_close_request(move |_| {
-        let _ = shutdown_tx.send(());
-        if let Some(worker) = worker.take() {
-            let _ = worker.join();
-        }
-
+        plot.power_down();
         glib::Propagation::Proceed
     });
 
