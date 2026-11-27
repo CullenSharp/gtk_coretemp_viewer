@@ -1,0 +1,2 @@
+- [ ] add individual ring buffers to collect each channel
+- [ ] sketch out ui

@@ -1,4 +1,5 @@
 mod reader;
+mod plot;
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -9,6 +10,7 @@ use gtk::prelude::*;
 use gtk::{Application, ApplicationWindow, TextView, glib};
 
 use reader::SensorReading;
+use plot::Plot;
 
 const APP_ID: &str = "org.cts.SocketReader";
 fn main() -> glib::ExitCode {
@@ -23,46 +25,30 @@ fn build_ui(app: &Application) {
     let worker = reader::start(shutdown_rx, data_tx);
     let worker = Rc::new(Cell::new(Some(worker)));
 
-    let text_view = TextView::builder()
-        .cursor_visible(false)
-        .editable(false)
-        .build();
+    let plot = Plot::new();
+    plot.set_vexpand(true);
+    plot.set_hexpand(true);
 
-    let buffer = text_view.buffer();
-
-    let buffer = buffer.downgrade();
-    /* NOTE: glib's clock and the reader's clock are not sync'd.
-     *        if the two clocks start on the same tick the reader might tx
-     *        before or after glib's timer elapses. if the reader doesn't tx
-     *        before the tick boundary, no data points will be appended on that tick;
-     *        two data points will be appended on the next tick.
-     */
+    let plot_clone = plot.clone();
     glib::timeout_add_local(Duration::from_millis(1000), move || {
         // NOTE: the closure captures the weak reference
-        let Some(buffer) = buffer.upgrade() else {
-            // Disarm callback if TextView was dropped (ie the Window was closed)
-            return glib::ControlFlow::Break;
-        };
-
         // drain the message queue completely
-        while let Ok(dp) = data_rx.try_recv() {
-            buffer.insert(&mut buffer.end_iter(), &format!("ts {} {}\n", dp.ts, dp.inner));
-        }
+        // while let Ok(dp) = data_rx.try_recv() {
+        //     println!("{}", dp.inner)
+        // }
+        // glib::ControlFlow::Break
+        plot_clone.queue_draw();
         glib::ControlFlow::Continue
     });
 
-    let scrolled_window = gtk::ScrolledWindow::builder()
-        .hexpand(true)
-        .vexpand(true)
-        .child(&text_view)
-        .build();
+
 
     let window = ApplicationWindow::builder()
         .application(app)
         .title("Socket Reader")
-        .child(&scrolled_window)
         .default_width(400)
         .default_height(480)
+        .child(&plot)
         .build();
 
     // stop the worker if the window was closed

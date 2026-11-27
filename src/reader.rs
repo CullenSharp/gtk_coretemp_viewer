@@ -7,7 +7,6 @@ use std::thread::{self, JoinHandle};
 use std::time::{SystemTime, SystemTimeError};
 
 #[derive(Debug)]
-#[allow(dead_code)] // ts and inner are read by the UI
 pub struct SensorReading {
     pub ts: u128,
     pub inner: daemon::SensorReading,
